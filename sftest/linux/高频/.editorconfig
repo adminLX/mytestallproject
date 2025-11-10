@@ -1,0 +1,75 @@
+root = true
+1. 如何查看文件的内容？常用的命令有哪些？
+答案：常用命令包括 cat、more、less、head、tail。
+cat filename：一次性显示整个文件内容（适合小文件）。
+more filename：分页显示，按空格键翻页，q 退出。
+less filename：功能类似 more，但支持上下键滚动和搜索（/关键词 搜索）。
+head -n 10 filename：显示文件前 10 行（默认前 10 行）。
+tail -n 10 filename：显示文件后 10 行；tail -f filename 实时监控文件新增内容（常用于查看日志）。
+解析：测试中经常需要查看日志文件（如 tail -f 监控实时日志）或配置文件，需熟悉不同场景的命令选择。
+
+2. 如何查找文件或目录？
+答案：主要使用 find 和 grep 命令。
+find 路径 -name "文件名"：按名称查找（支持通配符 *）。
+例：find /home -name "test.log" 查找 /home 下所有 test.log 文件。
+find 路径 -type f -size +10M：按类型（f 文件 /d 目录）和大小查找（大于 10M 的文件）。
+grep "关键词" 文件名：在文件中搜索包含关键词的内容（-r 递归搜索目录下所有文件）。
+例：grep -r "error" /var/log/ 搜索 /var/log 下所有含 "error" 的日志。
+解析：测试中常需查找配置文件、日志中的错误信息，find 和 grep 是核心工具。
+
+3. Linux 文件权限 rwx 分别代表什么？如何修改权限？
+答案：
+r（read）：读权限（查看文件内容 / 列出目录内容）。
+w（write）：写权限（修改文件 / 创建 / 删除目录内文件）。
+x（execute）：执行权限（运行文件 / 进入目录）。
+修改权限用 chmod 命令：
+符号法：chmod [u/g/o/a][+/-/=][rwx] 文件名
+例：chmod u+x test.sh 给所有者添加执行权限；chmod o-r file.txt 移除其他用户的读权限。
+数字法：r=4、w=2、x=1，权限组合为数字之和（如 755 代表 rwxr-xr-x）。
+例：chmod 755 dir/ 所有者可读可写可执行，组和其他用户可读可执行。
+解析：测试中可能需要修改测试脚本权限（加 x 使其可执行）或配置文件权限，权限理解是基础。
+
+4. 如何查看进程？如何终止进程？
+答案：
+查看进程：ps 或 top。
+ps -ef：查看所有进程详细信息（-e 所有进程，-f 全格式）。
+ps aux | grep "进程名"：筛选特定进程（如 ps aux | grep "java" 查看 Java 进程）。
+top：实时动态显示进程资源占用（按 q 退出）。
+终止进程：kill 或 killall。
+kill 进程ID：发送终止信号（默认 SIGTERM，进程优雅退出）。
+kill -9 进程ID：强制终止（SIGKILL，用于无响应进程）。
+killall 进程名：按名称终止所有匹配进程（如 killall nginx）。
+解析：测试中可能需要启停服务（如 Web 服务器、数据库），进程管理是必备技能。
+
+5. 如何查看磁盘空间和内存使用情况？
+答案：
+磁盘空间：df -h（-h 以人类可读单位显示，如 GB）。
+目录占用空间：du -sh 目录名（-s 汇总大小，-h 人性化显示）。
+内存使用：free -h（显示总内存、已用、空闲等）；top 或 htop 实时查看进程内存占用。
+解析：测试环境中需关注磁盘是否满（可能导致日志写入失败）、内存是否泄漏，这些命令用于排查环境问题。
+
+6. 如何创建软链接和硬链接？有什么区别？
+答案：
+软链接（符号链接）：ln -s 源文件 链接名（如 ln -s /usr/local/java jdk）。
+硬链接：ln 源文件 链接名（如 ln test.txt test_link）。
+区别：
+软链接类似 Windows 快捷方式，存的是源文件路径，删除源文件后链接失效。
+硬链接与源文件共享相同的 inode（文件索引），删除源文件不影响硬链接，只有所有硬链接被删除，文件才真正删除（硬链接不能跨文件系统）。
+解析：测试中可能需要通过软链接简化路径（如链接测试工具到 /usr/bin 方便调用）。
+
+7. 如何查看系统日志？
+答案：Linux 系统日志通常存放在 /var/log/ 目录：
+/var/log/messages：系统通用日志（大部分系统事件）。
+/var/log/auth.log 或 /var/log/secure：用户认证日志（登录、sudo 操作等）。
+应用日志：如 Tomcat 日志在 tomcat/logs/，Nginx 日志在 nginx/logs/。
+查看方式：cat、tail -f、grep 等（如 tail -f /var/log/secure 监控登录行为）。
+解析：测试中定位问题常需查看系统或应用日志，了解日志位置是基础。
+
+8. 什么是环境变量？如何设置临时和永久环境变量？
+答案：环境变量是系统或程序运行时的参数（如 PATH 决定命令搜索路径）。
+临时设置：export 变量名=值（如 export JAVA_HOME=/usr/local/java），仅当前终端有效。
+永久设置：
+对当前用户：编辑 ~/.bashrc 或 ~/.bash_profile，添加 export 变量名=值，执行 source ~/.bashrc 生效。
+对所有用户：编辑 /etc/profile 或 /etc/environment，添加变量（需 root 权限）。
+解析：测试工具（如 Java、Python）常需配置环境变量，永久设置避免每次重启终端重新配置。
+[*]
